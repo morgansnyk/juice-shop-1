@@ -121,4 +121,111 @@
     </div>
     <img src="assets/public/images/padding/19px.png"/>
   </div>
+
+  <div class="user-order-lookup-container">
+    <div class="user-order-lookup-table">
+      <div class="heading">
+        <span translate>SECTION_USER_ORDER_LOOKUP</span>
+      </div>
+      <div fxLayout="row" fxLayoutGap="10px" fxLayoutAlign="start center" class="lookup-controls">
+        <mat-form-field fxFlex="grow">
+          <mat-label translate>LABEL_USER_ID</mat-label>
+          <input matInput type="number" [(ngModel)]="lookupUserId" (keyup.enter)="lookupUserOrders()">
+        </mat-form-field>
+        <button mat-raised-button color="accent" (click)="lookupUserOrders()" translate>BTN_SEARCH</button>
+      </div>
+      <div *ngIf="userOrderLookupError" class="error" style="margin-bottom: 10px;">{{ userOrderLookupError }}</div>
+      <div *ngIf="userOrderHistory" class="lookup-results">
+        <p><strong>{{ userOrderHistory.email }}</strong> — {{ userOrderHistory.orders.length }} <span translate>LABEL_ORDER_COUNT</span></p>
+        <mat-table *ngIf="userOrderHistory.orders.length > 0" [dataSource]="userOrderHistory.orders">
+
+          <ng-container matColumnDef="orderId">
+            <mat-header-cell *matHeaderCellDef translate="LABEL_ORDER_ID"></mat-header-cell>
+            <mat-cell *matCellDef="let order">#{{ order.orderId }}</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="totalPrice">
+            <mat-header-cell *matHeaderCellDef translate="LABEL_TOTAL_PRICE"></mat-header-cell>
+            <mat-cell *matCellDef="let order">{{ order.totalPrice.toFixed(2) }}&curren;</mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="delivered">
+            <mat-header-cell *matHeaderCellDef translate="LABEL_DELIVERED"></mat-header-cell>
+            <mat-cell *matCellDef="let order">
+              <span *ngIf="order.delivered" class="confirmation" translate>LABEL_DELIVERED</span>
+              <span *ngIf="!order.delivered" class="error" translate>LABEL_IN_TRANSIT</span>
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="products">
+            <mat-header-cell *matHeaderCellDef translate="LABEL_PRODUCT"></mat-header-cell>
+            <mat-cell *matCellDef="let order">{{ formatOrderProducts(order.products) }}</mat-cell>
+          </ng-container>
+
+          <mat-header-row *matHeaderRowDef="userOrderColumns"></mat-header-row>
+          <mat-row *matRowDef="let row; columns: userOrderColumns;"></mat-row>
+
+        </mat-table>
+        <p *ngIf="userOrderHistory.orders.length === 0" translate>LABEL_NO_ORDERS_FOUND</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-import-container">
+    <div class="product-import-table">
+      <div class="heading">
+        <span translate>SECTION_PRODUCT_IMPORT</span>
+      </div>
+      <div fxLayout="row" fxLayoutGap="10px" fxLayoutAlign="start center" class="import-controls">
+        <input type="file" accept=".zip" (change)="onImportFileSelected($event)">
+        <button mat-raised-button color="accent" (click)="importProducts()" [disabled]="!importFile" translate>BTN_IMPORT</button>
+      </div>
+      <div *ngIf="productImportError" class="error" style="margin-bottom: 10px;">{{ productImportError }}</div>
+      <div *ngIf="productImportSuccess" class="confirmation" style="margin-bottom: 10px;">{{ productImportSuccess }}</div>
+    </div>
+  </div>
+
+  <div class="product-search-container">
+    <div class="product-search-table">
+      <div class="heading">
+        <span translate>SECTION_PRODUCT_SEARCH</span>
+      </div>
+      <div fxLayout="row" fxLayoutGap="10px" fxLayoutAlign="start center" class="search-controls">
+        <mat-form-field fxFlex="grow">
+          <mat-label translate>LABEL_FILTER_PATTERN</mat-label>
+          <input matInput [(ngModel)]="filterPattern" (keyup.enter)="searchProducts()">
+        </mat-form-field>
+        <button mat-raised-button color="accent" (click)="searchProducts()" translate>BTN_SEARCH</button>
+      </div>
+      <div *ngIf="productSearchError" class="error" style="margin-bottom: 10px;">{{ productSearchError }}</div>
+      <mat-table *ngIf="productDataSource" [dataSource]="productDataSource">
+
+        <ng-container matColumnDef="name">
+          <mat-header-cell *matHeaderCellDef translate="LABEL_NAME"></mat-header-cell>
+          <mat-cell *matCellDef="let product">{{ product.name }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <mat-header-cell *matHeaderCellDef translate="LABEL_DESCRIPTION"></mat-header-cell>
+          <mat-cell *matCellDef="let product">{{ product.description }}</mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="price">
+          <mat-header-cell *matHeaderCellDef translate="LABEL_PRICE"></mat-header-cell>
+          <mat-cell *matCellDef="let product">{{ product.price }}&curren;</mat-cell>
+        </ng-container>
+
+        <mat-header-row *matHeaderRowDef="productColumns"></mat-header-row>
+        <mat-row *matRowDef="let row; columns: productColumns;"></mat-row>
+
+      </mat-table>
+      <mat-paginator *ngIf="productDataSource"
+                     #paginatorProducts
+                     [pageSize]="10"
+                     [length]="resultsLengthProducts"
+                     class="mat-elevation-z0"
+                     color="accent">
+      </mat-paginator>
+    </div>
+  </div>
 </mat-card>

@@ -49,7 +49,14 @@
                  matTooltipDisabled="{{review.author !== author}}" matTooltip="{{'LABEL_EDIT_REVIEW' | translate}}"
                  matTooltipPosition="right">
               <cite>{{review.author}}</cite>
-              <p>{{ review.message }}</p>
+              <p [innerHTML]="review.message"></p>
+              <a *ngIf="review.linkPreview" class="link-preview" [href]="review.linkPreview.url" target="_blank"
+                 rel="noopener noreferrer nofollow" (click)="$event.stopPropagation()"
+                 aria-label="Preview of the link shared in this review">
+                <span class="link-preview-title">{{ review.linkPreview.title || review.linkPreview.url }}</span>
+                <span *ngIf="review.linkPreview.description" class="link-preview-description">{{ review.linkPreview.description }}</span>
+                <span class="link-preview-url">{{ review.linkPreview.url }}</span>
+              </a>
             </div>
             <div>
               <button mat-icon-button (click)="likeReview(review)" [disabled]="review.liked || !isLoggedIn()"

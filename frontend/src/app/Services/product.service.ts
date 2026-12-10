@@ -21,6 +21,10 @@ export class ProductService {
     return this.http.get(this.hostServer + '/rest/products/search?q=' + criteria).pipe(map((response: any) => response.data), catchError((err) => { throw err }))
   }
 
+  searchByName (name: string) {
+    return this.http.get(this.hostServer + '/rest/products/search-by-name', { params: { name } }).pipe(map((response: any) => response.data), catchError((err) => { throw err }))
+  }
+
   find (params: any) {
     return this.http.get(this.host + '/', { params: params }).pipe(map((response: any) => response.data), catchError((err) => { throw err }))
   }

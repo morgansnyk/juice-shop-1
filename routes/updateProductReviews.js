@@ -7,15 +7,18 @@ const utils = require('../lib/utils')
 const challenges = require('../data/datacache').challenges
 const db = require('../data/mongodb')
 const insecurity = require('../lib/insecurity')
+const linkPreview = require('../lib/linkPreview')
 
 module.exports = function productReviews () {
   return (req, res, next) => {
     const user = insecurity.authenticatedUsers.from(req)
-    db.reviews.update(
-      { _id: req.body.id },
-      { $set: { message: req.body.message } },
-      { multi: true }
-    ).then(
+    linkPreview.fromMessage(req.body.message).then(preview => {
+      return db.reviews.update(
+        { _id: req.body.id },
+        { $set: { message: req.body.message, linkPreview: preview } },
+        { multi: true }
+      )
+    }).then(
       result => {
         utils.solveIf(challenges.noSqlReviewsChallenge, () => { return result.modified > 1 })
         utils.solveIf(challenges.forgedReviewChallenge, () => { return user && user.data && result.original[0].author !== user.data.email && result.modified === 1 })

@@ -15,7 +15,7 @@ import { MatCardModule } from '@angular/material/card'
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
 
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
-import { MatTableModule } from '@angular/material/table'
+import { MatTableModule, MatTableDataSource } from '@angular/material/table'
 import { MatPaginatorModule } from '@angular/material/paginator'
 import { MatDialog, MatDialogModule } from '@angular/material/dialog'
 import { of } from 'rxjs'
@@ -70,8 +70,9 @@ describe('SearchResultComponent', () => {
     quantityService = jasmine.createSpyObj('QuantityService', ['getAll'])
     quantityService.getAll.and.returnValue(of([]))
     snackBar = jasmine.createSpyObj('MatSnackBar',['open'])
-    productService = jasmine.createSpyObj('ProductService', ['search','get'])
+    productService = jasmine.createSpyObj('ProductService', ['search', 'searchByName', 'get'])
     productService.search.and.returnValue(of([]))
+    productService.searchByName.and.returnValue(of([]))
     productService.get.and.returnValue(of({}))
     basketService = jasmine.createSpyObj('BasketService', ['find','get','put','save','updateNumberOfCartItems'])
     basketService.find.and.returnValue(of({ Products: [] }))
@@ -173,22 +174,24 @@ describe('SearchResultComponent', () => {
   }))
 
   it('should notify socket if search query includes DOM XSS payload while filtering table', () => {
+    component.dataSource = new MatTableDataSource([])
     activatedRoute.setQueryParameter('<iframe src="javascript:alert(`xss`)"> Payload')
     spyOn(mockSocket,'emit')
-    component.filterTable()
+    component.updateSearchDisplay()
     expect(mockSocket.emit.calls.mostRecent().args[0]).toBe('verifyLocalXssChallenge')
     expect(mockSocket.emit.calls.mostRecent().args[1]).toBe(activatedRoute.snapshot.queryParams.q)
   })
 
-  it('should trim the queryparameter while filtering the datasource', () => {
+  it('should trim the query parameter when searching by name', () => {
     activatedRoute.setQueryParameter('  Product Search   ')
-    component.filterTable()
-    expect(component.dataSource.filter).toEqual('product search')
+    component.loadProducts()
+    expect(productService.searchByName).toHaveBeenCalledWith('Product Search')
   })
 
   it('should pass the search query as trusted HTML', () => {
+    component.dataSource = new MatTableDataSource([])
     activatedRoute.setQueryParameter('<script>scripttag</script>')
-    component.filterTable()
+    component.updateSearchDisplay()
     expect(sanitizer.bypassSecurityTrustHtml).toHaveBeenCalledWith('<script>scripttag</script>')
   })
 

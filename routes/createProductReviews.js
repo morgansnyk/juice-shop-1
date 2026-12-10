@@ -7,17 +7,21 @@ const db = require('../data/mongodb')
 const utils = require('../lib/utils')
 const challenges = require('../data/datacache').challenges
 const insecurity = require('../lib/insecurity')
+const linkPreview = require('../lib/linkPreview')
 
 module.exports = function productReviews () {
   return (req, res, next) => {
     const user = insecurity.authenticatedUsers.from(req)
     utils.solveIf(challenges.forgedReviewChallenge, () => { return user && user.data.email !== req.body.author })
-    db.reviews.insert({
-      product: req.params.id,
-      message: req.body.message,
-      author: req.body.author,
-      likesCount: 0,
-      likedBy: []
+    linkPreview.fromMessage(req.body.message).then(preview => {
+      return db.reviews.insert({
+        product: req.params.id,
+        message: req.body.message,
+        author: req.body.author,
+        likesCount: 0,
+        likedBy: [],
+        linkPreview: preview
+      })
     }).then(result => {
       res.status(201).json({ staus: 'success' })
     }, err => {

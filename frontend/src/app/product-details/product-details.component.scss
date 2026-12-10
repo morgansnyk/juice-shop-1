@@ -42,6 +42,44 @@ p {
   text-decoration: none;
 }
 
+.link-preview {
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 4px;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+  max-width: 420px;
+  padding: 8px 10px;
+  text-decoration: none;
+
+  &:hover {
+    border-color: rgba(128, 128, 128, 0.8);
+  }
+}
+
+.link-preview-title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-preview-description {
+  font-size: 12px;
+  margin-top: 2px;
+  opacity: 0.85;
+}
+
+.link-preview-url {
+  font-size: 11px;
+  margin-top: 4px;
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #submitButton {
   float: right;
 }

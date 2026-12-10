@@ -7,6 +7,7 @@ import { UserDetailsComponent } from '../user-details/user-details.component'
 import { FeedbackDetailsComponent } from '../feedback-details/feedback-details.component'
 
 import { FeedbackService } from '../Services/feedback.service'
+import { AdministrationService } from '../Services/administration.service'
 import { UserService } from '../Services/user.service'
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing'
 
@@ -21,6 +22,10 @@ import { MatPaginatorModule } from '@angular/material/paginator'
 import { MatCardModule } from '@angular/material/card'
 import { MatDividerModule } from '@angular/material/divider'
 import { MatIconModule } from '@angular/material/icon'
+import { MatFormFieldModule } from '@angular/material/form-field'
+import { MatInputModule } from '@angular/material/input'
+import { MatButtonModule } from '@angular/material/button'
+import { FormsModule } from '@angular/forms'
 
 describe('AdministrationComponent', () => {
   let component: AdministrationComponent
@@ -28,6 +33,7 @@ describe('AdministrationComponent', () => {
   let dialog: any
   let userService: any
   let feedbackService: any
+  let administrationService: any
 
   beforeEach(async(() => {
 
@@ -38,6 +44,14 @@ describe('AdministrationComponent', () => {
     feedbackService = jasmine.createSpyObj('FeedbackService', ['find','del'])
     feedbackService.find.and.returnValue(of([{ comment: 'Feedback1' }, { comment: 'Feedback2' }]))
     feedbackService.del.and.returnValue(of(null))
+    administrationService = jasmine.createSpyObj('AdministrationService', ['searchProducts', 'importProducts', 'getUserOrderHistory'])
+    administrationService.searchProducts.and.returnValue(of([{ name: 'Apple Juice', description: 'Sweet', price: 1.99 }]))
+    administrationService.importProducts.and.returnValue(of({ imported: 2, extractedFiles: 3 }))
+    administrationService.getUserOrderHistory.and.returnValue(of({
+      userId: 1,
+      email: 'admin@juice-sh.op',
+      orders: [{ orderId: 'abcd-1234', totalPrice: 8.96, delivered: false, products: [{ name: 'Apple Juice', quantity: 3 }] }]
+    }))
 
     TestBed.configureTestingModule({
       imports: [
@@ -49,13 +63,18 @@ describe('AdministrationComponent', () => {
         MatPaginatorModule,
         MatDividerModule,
         MatCardModule,
-        MatIconModule
+        MatIconModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        FormsModule
       ],
       declarations: [ AdministrationComponent ],
       providers: [
         { provide: MatDialog, useValue: dialog },
         { provide: UserService , useValue: userService },
-        { provide: FeedbackService, useValue: feedbackService }
+        { provide: FeedbackService, useValue: feedbackService },
+        { provide: AdministrationService, useValue: administrationService }
       ]
     })
     .compileComponents()
@@ -143,4 +162,65 @@ describe('AdministrationComponent', () => {
     expect(component.feedbackColumns[2]).toBe('rating')
     expect(component.feedbackColumns[3]).toBe('remove')
   })
+
+  it('should search products via AdministrationService', () => {
+    component.filterPattern = 'Apple'
+    component.searchProducts()
+    expect(administrationService.searchProducts).toHaveBeenCalledWith('Apple')
+    expect(component.productDataSource.data.length).toBe(1)
+    expect(component.productDataSource.data[0].name).toBe('Apple Juice')
+  })
+
+  it('should give an error if AdministrationService fails to search products', fakeAsync(() => {
+    administrationService.searchProducts.and.returnValue(throwError({ error: { message: 'Invalid filter pattern' } }))
+    component.searchProducts()
+
+    tick()
+
+    expect(component.productSearchError).toBe('Invalid filter pattern')
+  }))
+
+  it('should import products via AdministrationService', () => {
+    const file = new File([''], 'catalog.zip', { type: 'application/zip' })
+    component.importFile = file
+    component.importProducts()
+    expect(administrationService.importProducts).toHaveBeenCalledWith(file)
+    expect(component.productImportSuccess).toBe('2 products imported (3 files extracted)')
+    expect(component.importFile).toBeNull()
+  })
+
+  it('should give an error if AdministrationService fails to import products', fakeAsync(() => {
+    administrationService.importProducts.and.returnValue(throwError({ error: { message: 'Invalid catalog format' } }))
+    component.importFile = new File([''], 'catalog.zip', { type: 'application/zip' })
+    component.importProducts()
+
+    tick()
+
+    expect(component.productImportError).toBe('Invalid catalog format')
+  }))
+
+  it('should lookup user orders via AdministrationService', () => {
+    component.lookupUserId = '1'
+    component.lookupUserOrders()
+    expect(administrationService.getUserOrderHistory).toHaveBeenCalledWith(1)
+    expect(component.userOrderHistory.email).toBe('admin@juice-sh.op')
+    expect(component.userOrderHistory.orders.length).toBe(1)
+  })
+
+  it('should give an error for invalid user ID on order lookup', () => {
+    component.lookupUserId = 'abc'
+    component.lookupUserOrders()
+    expect(component.userOrderLookupError).toBe('Invalid user ID')
+    expect(administrationService.getUserOrderHistory).not.toHaveBeenCalled()
+  })
+
+  it('should give an error if AdministrationService fails to lookup user orders', fakeAsync(() => {
+    administrationService.getUserOrderHistory.and.returnValue(throwError({ error: { message: 'User not found' } }))
+    component.lookupUserId = '999'
+    component.lookupUserOrders()
+
+    tick()
+
+    expect(component.userOrderLookupError).toBe('User not found')
+  }))
 })

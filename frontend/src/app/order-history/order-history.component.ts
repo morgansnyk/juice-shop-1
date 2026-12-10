@@ -12,6 +12,8 @@ import { MatDialog } from '@angular/material/dialog'
 import { Product } from '../Models/product.model'
 import { ProductService } from '../Services/product.service'
 import { Router } from '@angular/router'
+import { UserService } from '../Services/user.service'
+import { saveAs } from 'file-saver'
 
 export interface StrippedProduct {
   id: number
@@ -39,8 +41,9 @@ export class OrderHistoryComponent implements OnInit {
   public tableColumns = ['product', 'price', 'quantity', 'total price', 'review']
   public orders: Order[] = []
   public emptyState: boolean = true
+  public exporting: boolean = false
 
-  constructor (private router: Router, private dialog: MatDialog, private orderHistoryService: OrderHistoryService, private basketService: BasketService, private productService: ProductService, private ngZone: NgZone) { }
+  constructor (private router: Router, private dialog: MatDialog, private orderHistoryService: OrderHistoryService, private basketService: BasketService, private productService: ProductService, private userService: UserService, private ngZone: NgZone) { }
 
   ngOnInit () {
     this.orderHistoryService.get().subscribe((orders) => {
@@ -103,5 +106,17 @@ export class OrderHistoryComponent implements OnInit {
         id: orderId
       }
     }))
+  }
+
+  exportAccountData () {
+    this.exporting = true
+    this.userService.exportAccountData().subscribe((data) => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' })
+      saveAs(blob, `account-data-${new Date().toISOString().split('T')[0]}.json`)
+      this.exporting = false
+    }, (err) => {
+      console.log(err)
+      this.exporting = false
+    })
   }
 }

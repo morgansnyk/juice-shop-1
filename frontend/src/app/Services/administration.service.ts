@@ -25,4 +25,27 @@ export class AdministrationService {
     )
   }
 
+  searchProducts (pattern: string) {
+    return this.http.get(this.host + '/products/search', { params: { pattern } }).pipe(
+      map((response: any) => response.data),
+      catchError(error => { throw error })
+    )
+  }
+
+  importProducts (file: File) {
+    const formData = new FormData()
+    formData.append('file', file, file.name)
+    return this.http.post(this.host + '/products/import', formData).pipe(
+      map((response: any) => response.data),
+      catchError(error => { throw error })
+    )
+  }
+
+  getUserOrderHistory (userId: number) {
+    return this.http.get(this.host + '/users/' + userId + '/order-history').pipe(
+      map((response: any) => response.data),
+      catchError(error => { throw error })
+    )
+  }
+
 }

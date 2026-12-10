@@ -25,12 +25,16 @@ import { MatIconModule } from '@angular/material/icon'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatDialog, MatDialogModule } from '@angular/material/dialog'
 import { MatExpansionModule } from '@angular/material/expansion'
+import * as FileSaver from 'file-saver'
+import { MatButtonModule } from '@angular/material/button'
+import { UserService } from '../Services/user.service'
 
 describe('AccountingComponent', () => {
   let component: OrderHistoryComponent
   let fixture: ComponentFixture<OrderHistoryComponent>
   let productService
   let orderHistoryService
+  let userService
   let dialog: any
 
   beforeEach(async(() => {
@@ -41,6 +45,8 @@ describe('AccountingComponent', () => {
     productService.get.and.returnValue(of({}))
     orderHistoryService = jasmine.createSpyObj('OrderHistoryService', ['get'])
     orderHistoryService.get.and.returnValue(of([]))
+    userService = jasmine.createSpyObj('UserService', ['exportAccountData'])
+    userService.exportAccountData.and.returnValue(of({ profile: {}, orderHistory: [] }))
 
     TestBed.configureTestingModule({
       declarations: [ OrderHistoryComponent ],
@@ -58,11 +64,13 @@ describe('AccountingComponent', () => {
         MatIconModule,
         MatTooltipModule,
         MatDialogModule,
-        MatExpansionModule
+        MatExpansionModule,
+        MatButtonModule
       ],
       providers: [
         { provide: ProductService, useValue: productService },
         { provide: OrderHistoryService, useValue: orderHistoryService },
+        { provide: UserService, useValue: userService },
 				{ provide: MatDialog, useValue: dialog }
       ]
     })
@@ -120,5 +128,12 @@ describe('AccountingComponent', () => {
         productData: { id: 42, name: 'A', description: 'B', image: 'C', price: 10, points: 1 }
       }
     })
+  })
+
+  it('should request account export and trigger file download', () => {
+    spyOn(FileSaver, 'saveAs').and.stub()
+    component.exportAccountData()
+    expect(userService.exportAccountData).toHaveBeenCalled()
+    expect(FileSaver.saveAs).toHaveBeenCalled()
   })
 })

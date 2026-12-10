@@ -105,6 +105,78 @@ mat-header-cell:last-child {
   padding-right: 50px;
 }
 
+.product-import-container {
+  margin-top: 20px;
+}
+
+.product-import-table {
+  margin-bottom: 25px;
+}
+
+.import-controls {
+  margin-bottom: 10px;
+  padding: 0 12px;
+}
+
+.product-search-container {
+  margin-top: 20px;
+}
+
+.user-order-lookup-container {
+  margin-top: 20px;
+}
+
+.user-order-lookup-table {
+  margin-bottom: 25px;
+}
+
+.lookup-controls {
+  margin-bottom: 10px;
+  padding: 0 12px;
+}
+
+.lookup-results {
+  padding: 0 12px;
+}
+
+.product-search-table {
+  margin-bottom: 25px;
+}
+
+.search-controls {
+  margin-bottom: 10px;
+  padding: 0 12px;
+}
+
+.mat-column-description {
+  padding: 5px;
+  word-wrap: break-word !important;
+  white-space: unset !important;
+  flex: 0 0 45% !important;
+  width: 45% !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+.mat-column-name {
+  padding: 5px;
+  word-wrap: break-word !important;
+  white-space: unset !important;
+  flex: 0 0 30% !important;
+  width: 30% !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+.mat-column-price {
+  word-wrap: break-word !important;
+  white-space: unset !important;
+  flex: 0 0 15% !important;
+  width: 15% !important;
+}
+
 mat-row {
  height: 69px;
 }

@@ -62,9 +62,44 @@ export class SearchResultComponent implements OnDestroy, AfterViewInit {
    private snackBarHelperService: SnackBarHelperService, private cdRef: ChangeDetectorRef) { }
 
   ngAfterViewInit () {
-    const products = this.productService.search('')
+    this.loadProducts()
+    let challenge: string = this.route.snapshot.queryParams.challenge
+    if (challenge && this.route.snapshot.url.join('').match(/hacking-instructor/)) {
+      this.startHackingInstructor(decodeURIComponent(challenge))
+    }
+    if (window.innerWidth < 2600) {
+      this.breakpoint = 4
+      if (window.innerWidth < 1740) {
+        this.breakpoint = 3
+        if (window.innerWidth < 1280) {
+          this.breakpoint = 2
+          if (window.innerWidth < 850) {
+            this.breakpoint = 1
+          }
+        }
+      }
+    } else {
+      this.breakpoint = 6
+    }
+    this.routerSubscription = this.router.events.subscribe(() => {
+      this.loadProducts()
+    })
+    this.cdRef.detectChanges()
+  }
+
+  loadProducts () {
+    if (this.productSubscription) {
+      this.productSubscription.unsubscribe()
+    }
+    if (this.dataSource) {
+      this.dataSource.disconnect()
+    }
+    let queryParam: string = this.route.snapshot.queryParams.q
+    const productsRequest = queryParam
+      ? this.productService.searchByName(queryParam.trim())
+      : this.productService.search('')
     const quantities = this.quantityService.getAll()
-    forkJoin([quantities, products]).subscribe(([quantities, products]) => {
+    this.productSubscription = forkJoin([quantities, productsRequest]).subscribe(([quantities, products]) => {
       let dataTable: TableEntry[] = []
       this.tableData = products
       this.trustProductDescription(products)
@@ -88,35 +123,15 @@ export class SearchResultComponent implements OnDestroy, AfterViewInit {
         entry.quantity = quantity.quantity
       }
       this.dataSource = new MatTableDataSource<TableEntry>(dataTable)
+      this.pageSizeOptions = []
       for (let i = 1; i <= Math.ceil(this.dataSource.data.length / 12); i++) {
         this.pageSizeOptions.push(i * 12)
       }
-      this.paginator.pageSizeOptions = this.pageSizeOptions
+      this.paginator!.pageSizeOptions = this.pageSizeOptions
       this.dataSource.paginator = this.paginator
       this.gridDataSource = this.dataSource.connect()
       this.resultsLength = this.dataSource.data.length
-      this.filterTable()
-      this.routerSubscription = this.router.events.subscribe(() => {
-        this.filterTable()
-      })
-      let challenge: string = this.route.snapshot.queryParams.challenge
-      if (challenge && this.route.snapshot.url.join('').match(/hacking-instructor/)) {
-        this.startHackingInstructor(decodeURIComponent(challenge))
-      }
-      if (window.innerWidth < 2600) {
-        this.breakpoint = 4
-        if (window.innerWidth < 1740) {
-          this.breakpoint = 3
-          if (window.innerWidth < 1280) {
-            this.breakpoint = 2
-            if (window.innerWidth < 850) {
-              this.breakpoint = 1
-            }
-          }
-        }
-      } else {
-        this.breakpoint = 6
-      }
+      this.updateSearchDisplay()
       this.cdRef.detectChanges()
     }, (err) => console.log(err))
   }
@@ -133,24 +148,16 @@ export class SearchResultComponent implements OnDestroy, AfterViewInit {
     }
   }
 
-  filterTable () {
+  updateSearchDisplay () {
     let queryParam: string = this.route.snapshot.queryParams.q
     if (queryParam) {
       queryParam = queryParam.trim()
       this.ngZone.runOutsideAngular(() => {
         this.io.socket().emit('verifyLocalXssChallenge', queryParam)
       })
-      this.dataSource.filter = queryParam.toLowerCase()
       this.searchValue = this.sanitizer.bypassSecurityTrustHtml(queryParam)
-      this.gridDataSource.subscribe((result: any) => {
-        if (result.length === 0) {
-          this.emptyState = true
-        } else {
-          this.emptyState = false
-        }
-      })
+      this.emptyState = this.dataSource.data.length === 0
     } else {
-      this.dataSource.filter = ''
       this.searchValue = undefined
       this.emptyState = false
     }

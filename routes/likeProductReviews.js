@@ -8,9 +8,20 @@ const challenges = require('../data/datacache').challenges
 const db = require('../data/mongodb')
 const insecurity = require('../lib/insecurity')
 
+function parseReviewId (rawId) {
+  if (typeof rawId !== 'string') {
+    return null
+  }
+  const match = /^[a-fA-F0-9]{24}$/.exec(rawId)
+  return match ? match[0] : null
+}
+
 module.exports = function productReviews () {
   return (req, res, next) => {
-    const id = req.body.id
+    const id = parseReviewId(req.body.id)
+    if (!id) {
+      return res.status(400).json({ error: 'Wrong Params' })
+    }
     const user = insecurity.authenticatedUsers.from(req)
     db.reviews.findOne({ _id: id }).then(review => {
       var likedBy = review.likedBy

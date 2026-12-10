@@ -4,8 +4,12 @@
   -->
 
 <div fxLayout="column" fxLayoutGap="20px" class="main-wrapper">
-      <div class="heading mat-elevation-z6">
+      <div class="heading mat-elevation-z6" fxLayout="row" fxLayoutAlign="space-between center">
          <div class="heading-main">{{"LABEL_ORDER_HISTORY" | translate}}</div>
+         <button mat-raised-button color="accent" (click)="exportAccountData()" [disabled]="exporting" aria-label="Export my account data">
+            <mat-icon>save_alt</mat-icon>
+            {{"BTN_EXPORT_ACCOUNT_DATA" | translate}}
+         </button>
       </div>
       <div *ngIf="!emptyState; else emptyResult" fxLayout="column" fxLayoutGap="20px">
          <div *ngFor="let order of orders">

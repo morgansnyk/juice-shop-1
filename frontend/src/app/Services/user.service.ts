@@ -79,4 +79,8 @@ export class UserService {
   upgradeToDeluxe (paymentMode: string, paymentId: any) {
     return this.http.post(this.hostServer + '/rest/deluxe-membership', { paymentMode: paymentMode, paymentId: paymentId }).pipe(map((response: any) => response.data), catchError((err) => { throw err }))
   }
+
+  exportAccountData () {
+    return this.http.get(this.hostServer + '/rest/user/account-export').pipe(map((response: any) => response.data), catchError((err) => { throw err }))
+  }
 }
